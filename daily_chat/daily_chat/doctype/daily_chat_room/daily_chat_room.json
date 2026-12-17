@@ -1,0 +1,83 @@
+{
+ "doctype": "DocType",
+ "name": "Daily Chat Room",
+ "module": "Daily Chat",
+ "custom": 0,
+ "engine": "InnoDB",
+ "creation": "2026-12-17 12:00:00.000000",
+ "modified": "2026-12-17 18:00:00.000000",
+ "owner": "Administrator",
+ "modified_by": "Administrator",
+ "field_order": [
+  "room_type",
+  "title",
+  "description",
+  "created_by",
+  "section_members",
+  "members"
+ ],
+ "fields": [
+  {
+   "fieldname": "room_type",
+   "fieldtype": "Select",
+   "label": "Type",
+   "options": "Direct\nGroup\nChannel\nSelf",
+   "reqd": 1,
+   "in_list_view": 1,
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "title",
+   "fieldtype": "Data",
+   "label": "Title",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "description",
+   "fieldtype": "Small Text",
+   "label": "Description"
+  },
+  {
+   "fieldname": "created_by",
+   "fieldtype": "Link",
+   "label": "Created by",
+   "options": "User"
+  },
+  {
+   "fieldname": "section_members",
+   "fieldtype": "Section Break",
+   "label": ""
+  },
+  {
+   "fieldname": "members",
+   "fieldtype": "Table",
+   "label": "Members",
+   "options": "Daily Chat Room Member"
+  }
+ ],
+ "permissions": [
+  {
+   "role": "System Manager",
+   "read": 1,
+   "write": 1,
+   "delete": 1,
+   "report": 1,
+   "export": 0,
+   "print": 0,
+   "email": 0,
+   "share": 0
+  }
+ ],
+ "sort_field": "creation",
+ "sort_order": "DESC",
+ "states": [],
+ "links": [],
+ "actions": [],
+ "track_changes": 0,
+ "row_format": "Dynamic",
+ "index_web_pages_for_search": 0,
+ "in_create": 1,
+ "naming_rule": "Set by user",
+ "autoname": "prompt",
+ "title_field": "title"
+}

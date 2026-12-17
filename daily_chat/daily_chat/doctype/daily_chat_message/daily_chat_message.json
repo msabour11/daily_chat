@@ -1,0 +1,158 @@
+{
+ "doctype": "DocType",
+ "name": "Daily Chat Message",
+ "module": "Daily Chat",
+ "custom": 0,
+ "engine": "InnoDB",
+ "creation": "2026-12-17 12:00:00.000000",
+ "modified": "2026-12-17 18:00:00.000000",
+ "owner": "Administrator",
+ "modified_by": "Administrator",
+ "field_order": [
+  "room",
+  "sender",
+  "sender_label",
+  "expires_on",
+  "section_body",
+  "message",
+  "reply_to",
+  "file_name",
+  "attachment",
+  "edited_on",
+  "deleted",
+  "section_thread",
+  "thread_root",
+  "reply_count",
+  "last_reply_on",
+  "mentions"
+ ],
+ "fields": [
+  {
+   "fieldname": "room",
+   "fieldtype": "Link",
+   "label": "Room",
+   "reqd": 1,
+   "search_index": 1,
+   "in_list_view": 1,
+   "options": "Daily Chat Room"
+  },
+  {
+   "fieldname": "sender",
+   "fieldtype": "Link",
+   "label": "Sender",
+   "options": "User",
+   "reqd": 1,
+   "search_index": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "sender_label",
+   "fieldtype": "Data",
+   "label": "Sender name"
+  },
+  {
+   "fieldname": "expires_on",
+   "fieldtype": "Datetime",
+   "label": "Expires on",
+   "search_index": 1,
+   "in_list_view": 1,
+   "description": "Empty when messages are kept forever."
+  },
+  {
+   "fieldname": "section_body",
+   "fieldtype": "Section Break",
+   "label": ""
+  },
+  {
+   "fieldname": "message",
+   "fieldtype": "Small Text",
+   "label": "Message"
+  },
+  {
+   "fieldname": "reply_to",
+   "fieldtype": "Data",
+   "label": "Reply to"
+  },
+  {
+   "fieldname": "file_name",
+   "fieldtype": "Data",
+   "label": "File name"
+  },
+  {
+   "fieldname": "attachment",
+   "fieldtype": "Attach",
+   "label": "Attachment"
+  },
+  {
+   "fieldname": "edited_on",
+   "fieldtype": "Datetime",
+   "label": "Edited on",
+   "read_only": 1
+  },
+  {
+   "fieldname": "deleted",
+   "fieldtype": "Check",
+   "label": "Deleted",
+   "read_only": 1,
+   "default": "0"
+  },
+  {
+   "fieldname": "section_thread",
+   "fieldtype": "Section Break",
+   "label": "Thread"
+  },
+  {
+   "fieldname": "thread_root",
+   "fieldtype": "Link",
+   "label": "Thread of",
+   "options": "Daily Chat Message",
+   "search_index": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "reply_count",
+   "fieldtype": "Int",
+   "label": "Replies",
+   "default": "0",
+   "read_only": 1
+  },
+  {
+   "fieldname": "last_reply_on",
+   "fieldtype": "Datetime",
+   "label": "Last reply on",
+   "read_only": 1
+  },
+  {
+   "fieldname": "mentions",
+   "fieldtype": "Small Text",
+   "label": "Mentions",
+   "read_only": 1,
+   "description": "JSON list of mentioned users"
+  }
+ ],
+ "permissions": [
+  {
+   "role": "System Manager",
+   "read": 1,
+   "delete": 1,
+   "report": 1,
+   "export": 0,
+   "print": 0,
+   "email": 0,
+   "share": 0
+  }
+ ],
+ "sort_field": "creation",
+ "sort_order": "DESC",
+ "states": [],
+ "links": [],
+ "actions": [],
+ "track_changes": 0,
+ "row_format": "Dynamic",
+ "index_web_pages_for_search": 0,
+ "in_create": 1,
+ "read_only": 1,
+ "naming_rule": "Set by user",
+ "autoname": "prompt",
+ "title_field": "sender_label"
+}

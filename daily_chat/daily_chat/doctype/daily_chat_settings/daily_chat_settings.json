@@ -1,0 +1,166 @@
+{
+ "doctype": "DocType",
+ "name": "Daily Chat Settings",
+ "module": "Daily Chat",
+ "custom": 0,
+ "engine": "InnoDB",
+ "creation": "2026-12-17 12:00:00.000000",
+ "modified": "2026-12-17 16:00:00.000000",
+ "owner": "Administrator",
+ "modified_by": "Administrator",
+ "field_order": [
+  "enabled",
+  "include_administrator",
+  "allow_user_groups",
+  "max_group_members",
+  "allow_edit_minutes",
+  "column_break_limits",
+  "retention_hours",
+  "poll_seconds",
+  "messages_per_minute",
+  "max_attachment_mb",
+  "realtime",
+  "section_portal",
+  "website_roles",
+  "section_mailbox",
+  "mailbox_api",
+  "mailbox_url",
+  "salt"
+ ],
+ "fields": [
+  {
+   "fieldname": "enabled",
+   "fieldtype": "Check",
+   "label": "Enabled",
+   "default": "1"
+  },
+  {
+   "fieldname": "include_administrator",
+   "fieldtype": "Check",
+   "label": "Show Administrator as a contact",
+   "default": "0",
+   "description": "Lets users chat with Administrator."
+  },
+  {
+   "fieldname": "allow_user_groups",
+   "fieldtype": "Check",
+   "label": "Users can create groups",
+   "default": "1",
+   "description": "If off, only System Managers can create groups."
+  },
+  {
+   "fieldname": "max_group_members",
+   "fieldtype": "Int",
+   "label": "Max members per group",
+   "default": "100",
+   "non_negative": 1
+  },
+  {
+   "fieldname": "allow_edit_minutes",
+   "fieldtype": "Int",
+   "label": "Edit window (minutes)",
+   "default": "0",
+   "non_negative": 1,
+   "description": "How long senders can edit their messages. 0 means no limit."
+  },
+  {
+   "fieldname": "column_break_limits",
+   "fieldtype": "Column Break",
+   "label": ""
+  },
+  {
+   "fieldname": "retention_hours",
+   "fieldtype": "Int",
+   "label": "Message lifetime (hours)",
+   "default": "42",
+   "non_negative": 1,
+   "description": "Messages are permanently deleted after this many hours. Set 0 to keep messages."
+  },
+  {
+   "fieldname": "poll_seconds",
+   "fieldtype": "Int",
+   "label": "Refresh interval (seconds)",
+   "default": "8",
+   "non_negative": 1
+  },
+  {
+   "fieldname": "messages_per_minute",
+   "fieldtype": "Int",
+   "label": "Max messages per user per minute",
+   "default": "30",
+   "non_negative": 1
+  },
+  {
+   "fieldname": "max_attachment_mb",
+   "fieldtype": "Float",
+   "label": "Max attachment size (MB)",
+   "default": "1.5",
+   "precision": "1"
+  },
+  {
+   "fieldname": "realtime",
+   "fieldtype": "Check",
+   "label": "Instant delivery (realtime)",
+   "default": "1",
+   "description": "Push new messages through the realtime (socket.io) server. Polling is kept as a fallback."
+  },
+  {
+   "fieldname": "section_portal",
+   "fieldtype": "Section Break",
+   "label": "Website users"
+  },
+  {
+   "fieldname": "website_roles",
+   "fieldtype": "Table MultiSelect",
+   "label": "Website user roles",
+   "options": "Daily Chat Role",
+   "description": "Website (portal) users with one of these roles can chat with staff. Leave empty to keep the chat for System Users only."
+  },
+  {
+   "fieldname": "section_mailbox",
+   "fieldtype": "Section Break",
+   "label": "Letter draft integration",
+   "collapsible": 1
+  },
+  {
+   "fieldname": "mailbox_api",
+   "fieldtype": "Data",
+   "label": "Draft API method",
+   "default": "",
+   "description": "Optional whitelisted method called with action=draft to save a message as a letter draft. Leave empty to hide the button."
+  },
+  {
+   "fieldname": "mailbox_url",
+   "fieldtype": "Data",
+   "label": "Mailbox page URL"
+  },
+  {
+   "fieldname": "salt",
+   "fieldtype": "Data",
+   "label": "Salt",
+   "hidden": 1,
+   "read_only": 1,
+   "no_copy": 1
+  }
+ ],
+ "permissions": [
+  {
+   "role": "System Manager",
+   "read": 1,
+   "write": 1,
+   "create": 1,
+   "print": 0,
+   "email": 0,
+   "share": 0
+  }
+ ],
+ "sort_field": "creation",
+ "sort_order": "DESC",
+ "states": [],
+ "links": [],
+ "actions": [],
+ "track_changes": 0,
+ "row_format": "Dynamic",
+ "index_web_pages_for_search": 0,
+ "issingle": 1
+}

@@ -1,0 +1,157 @@
+A group can have at most {0} members,يمكن أن تضم المجموعة {0} عضوًا كحد أقصى
+Active in the last 5 minutes,نشط خلال آخر 5 دقائق
+Active recently,نشط مؤخرًا
+Add members,إضافة أعضاء
+Admin,مشرف
+Alert enabled. Check that the browser allows sound.,تم تفعيل التنبيه. تحقّق من السماح بالصوت في المتصفح.
+Attach an image or PDF,إرفاق صورة أو PDF
+Back to conversations,العودة إلى المحادثات
+Cancel quote,إلغاء الاقتباس
+Chat follow-up · {0},متابعة محادثة · {0}
+Chats,المحادثات
+Check the message length or the attachment size,تحقّق من طول الرسالة أو حجم المرفق
+Choose an image or PDF up to {0} MB with a short name,اختر صورة أو PDF بحجم لا يتجاوز {0} ميجابايت واسم قصير
+Choose to turn the sound on or off,اختر تشغيل الصوت أو كتمه
+Conversation messages,رسائل المحادثة
+Couldn't download the attachment,تعذّر تنزيل المرفق
+Couldn't load older messages,تعذّر عرض الرسائل الأقدم
+Couldn't refresh the chat. Retrying.,تعذّر تحديث المحادثات. ستتم إعادة المحاولة.
+Couldn't save the draft,تعذّر حفظ المسودة
+Couldn't save the sound setting. Try again.,تعذّر حفظ إعداد الصوت. حاول مرة أخرى.
+Couldn't send. Check the attachment or quote and try again.,تعذّر الإرسال. راجع المرفق أو الاقتباس ثم أعد المحاولة.
+Daily Chat,المحادثات اليومية
+Disappears in {0},تختفي خلال {0}
+Download attachment,تنزيل المرفق
+Draft saved · {0},حُفظت المسودة · {0}
+Enter a group name,أدخل اسم المجموعة
+Expired,انتهت
+Group created,تم إنشاء المجموعة
+Group name,اسم المجموعة
+Groups,المجموعات
+Hide chat,إخفاء المحادثات
+Image or PDF up to {0} MB,صورة أو PDF بحد أقصى {0} ميجابايت
+Invalid request,طلب غير صالح
+Leave group,مغادرة المجموعة
+Leave this group?,مغادرة هذه المجموعة؟
+Letter,خطاب
+Max attachment size must be between 0 and 10 MB,يجب أن يكون الحد الأقصى للمرفق بين 0 و 10 ميجابايت
+Max members per group must be at least 2,يجب ألا يقل الحد الأقصى لأعضاء المجموعة عن 2
+Max messages per minute must be at least 1,يجب ألا يقل الحد الأقصى للرسائل في الدقيقة عن 1
+Message lifetime cannot be negative (0 keeps messages),لا يمكن أن تكون مدة الرسائل سالبة (0 يحتفظ بالرسائل)
+Message sound muted,تم كتم صوت الرسائل
+Message sound on,صوت الرسائل مفعّل
+Message text,نص الرسالة
+Messages,الرسائل
+Messages disappear after {0} hours,تختفي كل رسالة بعد {0} ساعة
+Minimize chat,تصغير المحادثات
+Mute message sound,كتم صوت الرسائل
+My notes,ملاحظاتي الخاصة
+New group,مجموعة جديدة
+No matching conversations,لا توجد محادثات مطابقة
+No messages in the last {0} hours,لا توجد رسائل خلال آخر {0} ساعة
+No messages yet,لا توجد رسائل بعد
+No recent activity,لا يوجد نشاط حديث
+No recent chats,لا توجد محادثات حديثة
+No results,لا توجد نتائج
+Older messages,رسائل أقدم
+Only group admins can change the group,يمكن لمشرفي المجموعة فقط تعديلها
+Only visible to you,تظهر لك فقط
+Open chat,فتح المحادثات
+Open mailbox,فتح صندوق المراسلات
+Opening conversation…,جارٍ فتح المحادثة…
+People,الأشخاص
+Please log in,يلزم تسجيل الدخول
+Please wait a moment before sending again,انتظر قليلًا قبل الإرسال مجددًا
+Recent chats,المحادثات الأخيرة
+Refresh interval must be at least 3 seconds,يجب ألا تقل مدة التحديث عن 3 ثوانٍ
+Remove attachment,إزالة المرفق
+Reply,رد
+Reply to this message,رد على الرسالة
+Reply to {0},رد على {0}
+Save as a letter draft,حفظ كمسودة خطاب
+Save draft,حفظ مسودة
+Save this message as a permanent letter draft? It won't be sent automatically and the attachment isn't copied.,حفظ نص الرسالة كمسودة خطاب دائمة؟ لن تُرسل تلقائيًا، ولن يُنسخ المرفق.
+Search failed. Try again.,تعذّر البحث. حاول مرة أخرى.
+Search in this conversation,البحث في هذه المحادثة
+"Search people, groups or messages",ابحث عن شخص أو مجموعة أو رسالة
+Searching…,جارٍ البحث…
+Send message,إرسال الرسالة
+Start the conversation by writing a message.,ابدأ المحادثة بكتابة رسالة.
+The attachment has expired,انتهت صلاحية المرفق
+The attachment is larger than allowed,حجم المرفق أكبر من المسموح
+The message is no longer available,الرسالة لم تعد متاحة
+The original message has expired. Cancel the quote and send again.,انتهت الرسالة الأصلية. ألغِ الاقتباس ثم أرسل الرد.
+There is no attachment,لا يوجد مرفق
+This attachment type is not allowed,صيغة المرفق غير متاحة
+This conversation is not a group,هذه المحادثة ليست مجموعة
+This conversation is not available to you,المحادثة غير متاحة لحسابك
+This user can no longer receive messages,لم يعد بإمكان هذا المستخدم استقبال الرسائل
+This user can't receive messages,لا يمكن لهذا المستخدم استقبال الرسائل
+Tick members to remove them,حدّد الأعضاء لإزالتهم
+Turn message sound on,تشغيل صوت الرسائل
+Type at least 2 letters,اكتب حرفين على الأقل
+Up to {0} members including you,حتى {0} عضوًا بما فيهم أنت
+Write a message or choose an attachment,اكتب رسالة أو اختر مرفقًا
+Write a message…,اكتب رسالة…
+You,أنت
+You are not allowed to create groups,غير مسموح لك بإنشاء مجموعات
+You are not in any group yet,لست عضوًا في أي مجموعة بعد
+You left the group,غادرت المجموعة
+attachment,مرفق
+{0} can't be added to a group,لا يمكن إضافة {0} إلى مجموعة
+{0} h,{0} س
+{0} members,{0} عضو
+{0} min,{0} د
+Website user,مستخدم الموقع
+Editing message,تعديل الرسالة
+Cancel editing,إلغاء التعديل
+edited,معدّلة
+This message was deleted,تم حذف هذه الرسالة
+Edit message,تعديل الرسالة
+Delete message,حذف الرسالة
+Delete,حذف
+Delete this message for everyone?,حذف هذه الرسالة لدى الجميع؟
+You can only edit your own messages,يمكنك تعديل رسائلك فقط
+This message can no longer be edited,لم يعد بالإمكان تعديل هذه الرسالة
+You can only delete your own messages,يمكنك حذف رسائلك فقط
+Member,عضو
+Edit window (minutes),مدة التعديل (بالدقائق)
+How long senders can edit their messages. 0 means no limit.,المدة التي يمكن للمرسل خلالها تعديل رسالته. 0 تعني بلا حد.
+Instant delivery (realtime),التوصيل الفوري
+Push new messages through the realtime (socket.io) server. Polling is kept as a fallback.,إرسال الرسائل الجديدة فورًا عبر خادم الوقت الحقيقي (socket.io) مع الإبقاء على التحديث الدوري احتياطيًا.
+Website users,مستخدمو الموقع
+Website user roles,أدوار مستخدمي الموقع
+Website (portal) users with one of these roles can chat with staff. Leave empty to keep the chat for System Users only.,يمكن لمستخدمي الموقع (البوابة) الذين لديهم أحد هذه الأدوار مراسلة الموظفين. اتركه فارغًا لقصر المحادثة على مستخدمي النظام.
+Channels,القنوات
+New channel,قناة جديدة
+Your channels,قنواتك
+You haven't joined any channel yet,لم تنضم إلى أي قناة بعد
+Browse channels,تصفح القنوات
+Join,انضمام
+Channel name,اسم القناة
+Description,الوصف
+Every staff member can find and join a channel.,يمكن لكل الموظفين العثور على القناة والانضمام إليها.
+Optional: people to add now,اختياري: أشخاص تضيفهم الآن
+Channel created,تم إنشاء القناة
+Leave channel,مغادرة القناة
+Leave this channel?,مغادرة هذه القناة؟
+You left the channel,غادرت القناة
+Thread,سلسلة الردود
+Back to the conversation,العودة إلى المحادثة
+1 reply,رد واحد
+{0} replies,{0} ردود
+No replies yet,لا توجد ردود بعد
+Reply in thread,الرد في سلسلة
+Add a reaction,إضافة تفاعل
+This thread is no longer available,لم تعد سلسلة الردود هذه متاحة
+Enter a name,أدخل اسمًا
+You can't join channels,لا يمكنك الانضمام إلى القنوات
+This channel doesn't exist,هذه القناة غير موجودة
+This reaction is not available,هذا التفاعل غير متاح
+{0} mentioned you in {1},أشار إليك {0} في {1}
+a direct chat,محادثة خاصة
+Thread of,رد على
+Replies,الردود
+Last reply on,آخر رد في
+Mentions,الإشارات
+Emoji,الرمز التعبيري

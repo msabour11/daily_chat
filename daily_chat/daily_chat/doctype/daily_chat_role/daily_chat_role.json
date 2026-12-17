@@ -1,0 +1,35 @@
+{
+ "doctype": "DocType",
+ "name": "Daily Chat Role",
+ "module": "Daily Chat",
+ "custom": 0,
+ "engine": "InnoDB",
+ "creation": "2026-12-17 16:00:00.000000",
+ "modified": "2026-12-17 16:00:00.000000",
+ "owner": "Administrator",
+ "modified_by": "Administrator",
+ "istable": 1,
+ "editable_grid": 1,
+ "field_order": [
+  "role"
+ ],
+ "fields": [
+  {
+   "fieldname": "role",
+   "fieldtype": "Link",
+   "label": "Role",
+   "options": "Role",
+   "reqd": 1,
+   "in_list_view": 1
+  }
+ ],
+ "permissions": [],
+ "sort_field": "creation",
+ "sort_order": "DESC",
+ "states": [],
+ "links": [],
+ "actions": [],
+ "track_changes": 0,
+ "row_format": "Dynamic",
+ "index_web_pages_for_search": 0
+}

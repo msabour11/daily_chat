@@ -1,7 +1,7 @@
 app_name = "daily_chat"
 app_title = "Daily Chat"
 app_publisher = "Digital Plus"
-app_description = "المحادثات اليومية - Desk-wide chat for employees with disappearing messages"
+app_description = "Chat for Frappe sites: direct messages, groups and search for desk and portal users"
 app_email = "m.ramadan@digitalplussa.com"
 app_license = "mit"
 
@@ -25,8 +25,12 @@ app_license = "mit"
 # ------------------
 
 # include js, css files in header of desk.html
-# app_include_css = "/assets/daily_chat/css/daily_chat.css"
-# app_include_js = "/assets/daily_chat/js/daily_chat.js"
+app_include_css = "daily_chat.bundle.css"
+app_include_js = "daily_chat.bundle.js"
+
+# Portal (website) pages: a chat bubble for logged-in users who may chat.
+web_include_css = "daily_chat.bundle.css"
+web_include_js = "daily_chat_web.bundle.js"
 
 # include js, css files in header of web template
 # web_include_css = "/assets/daily_chat/css/daily_chat.css"
@@ -247,3 +251,14 @@ app_license = "mit"
 # List of apps whose translatable strings should be excluded from this app's translations.
 # ignore_translatable_strings_from = []
 
+
+# Daily Chat
+# ----------
+
+after_install = "daily_chat.install.after_install"
+
+boot_session = "daily_chat.api.boot_session"
+
+scheduler_events = {
+	"hourly": ["daily_chat.tasks.purge_expired"],
+}
