@@ -31,6 +31,9 @@ const ICONS = {
 	pencil: "M4 20h4L19 9l-4-4L4 16Z M13 7l4 4",
 	trash: "M4 7h16 M10 11v6 M14 11v6 M6 7l1 13h10l1-13 M9 7V4h6v3",
 	hash: "M9 3 7 21M17 3l-2 18M4 9h17M3 15h17",
+	bell: "M6 9a6 6 0 0 1 12 0c0 6 3 7 3 7H3s3-1 3-7 M10 20a2 2 0 0 0 4 0",
+	bellOff: "M6 9a6 6 0 0 1 12 0c0 6 3 7 3 7H3s3-1 3-7 M10 20a2 2 0 0 0 4 0 M3 3l18 18",
+	expand: "M14 4h6v6 M20 4l-7 7 M10 20H4v-6 M4 20l7-7",
 	thread: "M4 5h16v10H9l-5 4Z M8 9h8",
 	smile: "M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0 M8 14q4 4 8 0 M9 9h.01M15 9h.01",
 };
@@ -62,7 +65,11 @@ export function createChat(cfg, host) {
 	<div class="dc-top">
 		<span class="dc-logo">${icon("chat")}</span>
 		<div class="dc-grow"><div class="dc-heading">${esc(__("Daily Chat"))}</div>${hint}</div>
+		<button class="dc-icon" id="dc-notify" type="button" hidden></button>
 		<button class="dc-icon" id="dc-sound" type="button"></button>
+		<button class="dc-icon" id="dc-full" type="button" hidden aria-label="${esc(
+			__("Open full view")
+		)}" title="${esc(__("Open full view"))}">${icon("expand")}</button>
 		<button class="dc-icon" id="dc-hide" type="button" aria-label="${esc(
 			__("Minimize chat")
 		)}" title="${esc(__("Minimize chat"))}">${icon("minus")}</button>
@@ -172,6 +179,7 @@ export function createChat(cfg, host) {
 		thread = "",
 		root = null,
 		pendingOpen = null,
+		full = false,
 		picker = "",
 		suggestions = [],
 		upload = null,
@@ -457,6 +465,7 @@ export function createChat(cfg, host) {
 			c = 0,
 			latest = "";
 		const next = new Map();
+		const arrivals = [];
 		for (const r of rooms) {
 			if (r.channel) c += r.unread || 0;
 			else if (r.team) g += r.unread || 0;
@@ -467,10 +476,12 @@ export function createChat(cfg, host) {
 				if (
 					lastSync &&
 					r.unread &&
-					time > (previousIncoming.get(r.id) || lastSync) &&
-					time > latest
-				)
-					latest = time;
+					!isMuted(r.id) &&
+					time > (previousIncoming.get(r.id) || lastSync)
+				) {
+					arrivals.push(r);
+					if (time > latest) latest = time;
+				}
 			}
 		}
 		mark(priv, d);
@@ -481,8 +492,78 @@ export function createChat(cfg, host) {
 		if (asOf) {
 			previousIncoming = next;
 			lastSync = asOf;
-			if (latest) alertIncoming(latest);
+			if (latest) {
+				alertIncoming(latest);
+				desktopNotify(arrivals, latest);
+			}
 		}
+	}
+
+	// ------------------------------------------------------------ desktop notifications, mute
+	const canNotify = "Notification" in window;
+	const notifyOn = () =>
+		canNotify && prefs("notify") === "on" && Notification.permission === "granted";
+	const notifyKey = $("#dc-notify");
+	function notifyButton() {
+		notifyKey.hidden = !canNotify;
+		const on = notifyOn();
+		notifyKey.innerHTML = icon(on ? "bell" : "bellOff");
+		notifyKey.title = on
+			? __("Turn off desktop notifications")
+			: __("Turn on desktop notifications");
+		notifyKey.setAttribute("aria-label", notifyKey.title);
+		notifyKey.setAttribute("aria-pressed", String(on));
+	}
+	notifyKey.onclick = async () => {
+		if (notifyOn()) {
+			store("notify", "off");
+			return notifyButton();
+		}
+		const answer = await Notification.requestPermission();
+		if (answer === "granted") {
+			store("notify", "on");
+			note(__("Desktop notifications on"));
+		} else note(__("Notifications are blocked for this site in your browser settings"));
+		notifyButton();
+	};
+	notifyButton();
+	// Only while this tab is hidden, and once across tabs (the latest message time is shared).
+	function desktopNotify(list, stamp) {
+		if (!notifyOn() || !document.hidden || (prefs("notified") || "") >= stamp) return;
+		store("notified", stamp);
+		for (const r of list.slice(0, 3)) {
+			try {
+				const n = new Notification(name(r), {
+					body: r.mentioned
+						? __("You were mentioned")
+						: __("{0} unread messages", [r.unread]),
+					tag: "daily-chat-" + r.id,
+				});
+				n.onclick = () => {
+					window.focus();
+					openAt({ room: r.id });
+					n.close();
+				};
+			} catch (e) {
+				// some browsers only allow notifications from a service worker
+			}
+		}
+	}
+	const mutedRooms = () => {
+		try {
+			return new Set(JSON.parse(prefs("muted") || "[]"));
+		} catch (e) {
+			return new Set();
+		}
+	};
+	const isMuted = (id) => mutedRooms().has(id);
+	function toggleMute(id) {
+		const set = mutedRooms();
+		if (set.has(id)) set.delete(id);
+		else set.add(id);
+		store("muted", JSON.stringify([...set]));
+		note(set.has(id) ? __("Conversation muted") : __("Conversation unmuted"));
+		chooseLayout();
 	}
 	function avatar(label, glyph) {
 		const a = make(
@@ -537,7 +618,7 @@ export function createChat(cfg, host) {
 		tab === "channels" ? !!r.channel : tab === "groups" ? r.team && !r.channel : !r.team;
 
 	function directory() {
-		if (room) return;
+		if (room && !full) return;
 		const raw = search.value.trim();
 		const q = norm(raw);
 		const frag = document.createDocumentFragment();
@@ -565,9 +646,16 @@ export function createChat(cfg, host) {
 			)
 		);
 		for (const r of items) {
-			const b = btn("dc-choice", "", () => select(r.id));
+			const b = btn("dc-choice" + (r.id === room ? " dc-active" : ""), "", () =>
+				select(r.id)
+			);
 			b.dataset.r = r.id;
 			person(r, b);
+			if (isMuted(r.id))
+				b.insertAdjacentHTML(
+					"beforeend",
+					`<span class="dc-muted">${icon("bellOff")}</span>`
+				);
 			if (r.mentioned) b.append(make("span", "dc-mark dc-at", "@"));
 			if (r.unread) b.append(make("span", "dc-mark", String(r.unread)));
 			frag.append(b);
@@ -995,12 +1083,21 @@ export function createChat(cfg, host) {
 		priv.setAttribute("aria-pressed", String(tab === "chats"));
 		team.setAttribute("aria-pressed", String(tab === "groups"));
 		chan.setAttribute("aria-pressed", String(tab === "channels"));
-		list.hidden = mainSearch.hidden = !!r;
+		list.hidden = mainSearch.hidden = !!r && !full;
+		$("#dc-full").hidden = full || !host.fullView;
+		$("#dc-hide").hidden = full;
 		header.hidden = composer.hidden = !r;
 		log.hidden = !r || searching;
 		hits.hidden = roomSearchBar.hidden = !r || !searching;
 		header.replaceChildren();
-		if (!r) return directory();
+		if (!r) {
+			if (full) {
+				log.hidden = false;
+				log.replaceChildren(make("div", "dc-empty", __("Choose a conversation")));
+			}
+			return directory();
+		}
+		if (full) directory();
 		if (thread) {
 			// Thread view: back goes to the room.
 			header.append(btn("dc-icon", "", closeThread, "back", __("Back to the conversation")));
@@ -1018,6 +1115,15 @@ export function createChat(cfg, host) {
 				() => showRoomSearch(!searching),
 				searching ? "close" : "search",
 				__("Search in this conversation")
+			)
+		);
+		header.append(
+			btn(
+				"dc-icon",
+				"",
+				() => toggleMute(r.id),
+				isMuted(r.id) ? "bellOff" : "bell",
+				isMuted(r.id) ? __("Unmute conversation") : __("Mute conversation")
 			)
 		);
 		if (r.team && host.dialogs)
@@ -1532,6 +1638,17 @@ export function createChat(cfg, host) {
 		}
 		if (m.file)
 			b.append(btn("dc-file", m.file, () => download(m), "file", __("Download attachment")));
+		if (m.card) {
+			const card = make("a", "dc-card");
+			card.href = m.card.url;
+			card.append(make("span", "dc-card-type", m.card.doctype));
+			card.append(make("span", "dc-card-title", m.card.title));
+			if (m.card.title !== m.card.name)
+				card.append(make("span", "dc-card-name", m.card.name));
+			if (m.card.status)
+				card.append(make("span", "indicator-pill " + m.card.color, m.card.status));
+			b.append(card);
+		}
 		const chips = reactions(m);
 		if (chips) b.append(chips);
 		replies();
@@ -1583,7 +1700,15 @@ export function createChat(cfg, host) {
 	}
 	function renderLog(mode) {
 		const sig = (m) =>
-			[m.id, m.deleted, m.edited, m.text, m.replies, JSON.stringify(m.reactions)].join(":");
+			[
+				m.id,
+				m.deleted,
+				m.edited,
+				m.text,
+				m.replies,
+				JSON.stringify(m.reactions),
+				m.card ? m.card.title + m.card.status : "",
+			].join(":");
 		const key =
 			(root ? sig(root) + "|" : "") + messages.map(sig).join("/") + "-" + more + picker;
 		if (painted === key) return;
@@ -1849,7 +1974,7 @@ export function createChat(cfg, host) {
 
 	function mount() {
 		if (!home()) return;
-		if (panel.parentNode !== document.body) {
+		if (!panel.isConnected) {
 			place = host.attach(panel, launcher) || place;
 			collapse(prefs("fold") !== "0");
 		}
@@ -1908,5 +2033,67 @@ export function createChat(cfg, host) {
 		if (!open) toggle(true);
 		else refresh();
 	}
-	return { mount, refresh, openAt };
+	// Full-page view (/app/daily-chat): move the same panel into the page and back.
+	function dock(container) {
+		full = true;
+		container.append(panel);
+		panel.classList.add("dc-full");
+		panel.classList.remove("dc-closed");
+		open = true;
+		box.hidden = false;
+		chooseLayout();
+		refresh();
+		if (!room) lookup();
+	}
+	function undock() {
+		if (!full) return;
+		full = false;
+		panel.classList.remove("dc-full");
+		document.body.append(panel);
+		collapse(prefs("fold") !== "0");
+		chooseLayout();
+		place();
+	}
+	$("#dc-full").onclick = () => frappe.set_route("daily-chat");
+
+	// "Share in chat" from a form: pick a conversation, send the document's link.
+	function share(doc) {
+		const url = `${location.origin}/app/${frappe.router.slug(
+			doc.doctype
+		)}/${encodeURIComponent(doc.name)}`;
+		const options = rooms
+			.filter((r) => !r.inactive)
+			.sort(sortRooms)
+			.map((r) => ({ value: r.id, label: name(r) }));
+		const d = new frappe.ui.Dialog({
+			title: __("Share in chat"),
+			fields: [
+				{
+					fieldname: "room",
+					fieldtype: "Select",
+					label: __("Conversation"),
+					options,
+					reqd: 1,
+				},
+				{ fieldname: "note", fieldtype: "Small Text", label: __("Message") },
+			],
+			primary_action_label: __("Share"),
+			primary_action: async (v) => {
+				try {
+					await act("send", {
+						room: v.room,
+						text: ((v.note || "").trim() + "\n" + url).trim(),
+						nonce: nonce(),
+					});
+					d.hide();
+					frappe.show_alert({ message: __("Shared"), indicator: "green" });
+					openAt({ room: v.room });
+				} catch (e) {
+					// the server already showed why
+				}
+			},
+		});
+		d.show();
+	}
+	return { mount, refresh, openAt, dock, undock, share };
 }

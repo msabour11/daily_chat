@@ -23,6 +23,8 @@ the event has no content, the client just calls `sync`.
 import base64
 import binascii
 import json
+import re
+from urllib.parse import quote, unquote, urlparse
 
 import frappe
 from frappe import _
@@ -67,6 +69,10 @@ ROOM_ACTIONS = (
 REACTIONS = ("👍", "❤️", "😂", "🎉", "😮", "😢", "🙏", "✅")
 CHANNEL_LIMIT = 30
 MENTION_LIMIT = 50
+# A desk document link: /app/<route>/<name>, optionally with this site's scheme and host.
+DOC_LINK = re.compile(r"(?:https?://([^/\s]+))?/app/([a-z0-9][a-z0-9-]*)/([^\s?#<>\"']+)")
+GREEN = {"paid", "completed", "closed", "approved", "active", "delivered", "received", "enabled", "converted"}
+RED = {"cancelled", "overdue", "rejected", "expired", "disabled", "lost", "unpaid"}
 ONLINE_SECONDS = 300
 PAGE_SIZE = 60
 SEARCH_LIMIT = 30
@@ -406,7 +412,7 @@ def chat(action="sync", payload=None):
 		return _edit_or_delete(settings, action, account, data, args, live, now)
 	if action in ("media", "read"):
 		return _media_or_read(settings, action, account, data, args, live)
-	return _sync(settings, account, rooms, room, data, args, live, now)
+	return _sync(settings, account, kind, rooms, room, data, args, live, now)
 
 
 def _sound(account, data):
@@ -727,6 +733,7 @@ def _send(settings, account, info, data, args, live, now):
 			"file_name": filename,
 			"thread_root": thread or None,
 			"mentions": json.dumps(mentioned) if mentioned else None,
+			**dict(zip(("link_doctype", "link_name"), _find_document(body, account), strict=True)),
 		}
 	)
 	doc.insert(ignore_permissions=True, set_name=ident)
@@ -850,7 +857,12 @@ def _edit_or_delete(settings, action, account, data, args, live, now):
 		text = _clean(data.get("text") or "", 2000)
 		if not text and not row.attachment:
 			frappe.throw(_("Write a message or choose an attachment"))
-		frappe.db.set_value(MESSAGE, row.name, {"message": text, "edited_on": now})
+		doctype, name = _find_document(text, account)
+		frappe.db.set_value(
+			MESSAGE,
+			row.name,
+			{"message": text, "edited_on": now, "link_doctype": doctype, "link_name": name},
+		)
 	else:
 		if row.sender != account and "System Manager" not in frappe.get_roles(account):
 			frappe.throw(_("You can only delete your own messages"), frappe.PermissionError)
@@ -859,7 +871,15 @@ def _edit_or_delete(settings, action, account, data, args, live, now):
 		frappe.db.set_value(
 			MESSAGE,
 			row.name,
-			{"message": "", "attachment": "", "file_name": "", "reply_to": "", "deleted": 1},
+			{
+				"message": "",
+				"attachment": "",
+				"file_name": "",
+				"reply_to": "",
+				"deleted": 1,
+				"link_doctype": None,
+				"link_name": None,
+			},
 		)
 	_notify(settings, room, "update")
 	return {"enabled": True, "updated": row.name}
@@ -911,7 +931,7 @@ def _mention_like(account):
 	return f"%{text}%"
 
 
-def _sync(settings, account, rooms, room, data, args, live, now):
+def _sync(settings, account, kind, rooms, room, data, args, live, now):
 	result = {"enabled": True, "messages": [], "room": room, "as_of": str(now)}
 	result["sound"] = "off" if frappe.defaults.get_user_default(SOUND_KEY, account) == "off" else "on"
 
@@ -970,7 +990,7 @@ def _sync(settings, account, rooms, room, data, args, live, now):
 			result["thread"] = ""
 			return result
 		result["thread"] = thread
-		result["root"] = _messages(root, account, edit_until)[0]
+		result["root"] = _messages(root, account, edit_until, kind)[0]
 		scope = " AND m.thread_root = %(thread)s"
 
 	rows = frappe.db.sql(
@@ -983,7 +1003,7 @@ def _sync(settings, account, rooms, room, data, args, live, now):
 		as_dict=True,
 	)
 	result["more"] = len(rows) > PAGE_SIZE
-	result["messages"] = _messages(rows[:PAGE_SIZE], account, edit_until)
+	result["messages"] = _messages(rows[:PAGE_SIZE], account, edit_until, kind)
 
 	# Edits, deletes, reactions and reply counts since the client's last sync, for messages
 	# older than this page.
@@ -1002,12 +1022,13 @@ def _sync(settings, account, rooms, room, data, args, live, now):
 			args,
 			as_dict=True,
 		)
-		result["updates"] = _messages(changed, account, edit_until)
+		result["updates"] = _messages(changed, account, edit_until, kind)
 	return result
 
 
 MESSAGE_COLUMNS = """SELECT m.name, m.creation, m.sender, m.sender_label, m.message, m.reply_to,
 	m.file_name, m.edited_on, m.deleted, m.thread_root, m.reply_count, m.last_reply_on, m.mentions,
+	m.link_doctype, m.link_name,
 	TIMESTAMPDIFF(MICROSECOND, %(now)s, m.expires_on) AS remaining"""
 
 
@@ -1035,8 +1056,9 @@ def _reactions(names, account):
 	return found
 
 
-def _messages(rows, account, edit_until):
+def _messages(rows, account, edit_until, kind="staff"):
 	reactions = _reactions([r.name for r in rows if not r.deleted], account)
+	cards = _cards(rows, account, kind)
 	mention = json.dumps(account)
 	result = []
 	for item in rows:
@@ -1062,6 +1084,101 @@ def _messages(rows, account, edit_until):
 				"last_reply": str(item.last_reply_on) if item.last_reply_on else "",
 				"mentions_me": 1 if not deleted and mention in (item.mentions or "") else 0,
 				"reactions": reactions.get(item.name, []),
+				"card": cards.get(item.name),
 			}
 		)
 	return result
+
+
+# ---------------------------------------------------------------- document cards
+
+
+def _doctype_for_route(route):
+	"""Desk routes are the DocType name lower-cased with dashes for spaces (frappe.router.slug)."""
+	found = frappe.db.sql(
+		"""SELECT name FROM `tabDocType`
+		WHERE LOWER(REPLACE(name, ' ', '-')) = %s AND istable = 0 AND issingle = 0 LIMIT 1""",
+		route,
+		pluck=True,
+	)
+	return found[0] if found else None
+
+
+def _site_hosts():
+	hosts = {urlparse(frappe.utils.get_url()).netloc}
+	request = getattr(frappe.local, "request", None)
+	if request is not None and request.host:
+		hosts.add(request.host)
+	return hosts
+
+
+def _find_document(text, account):
+	"""The first document of this site linked in `text` that the sender may read."""
+	hosts = None
+	for match in DOC_LINK.finditer(text or ""):
+		netloc, route, name = match.groups()
+		if netloc:
+			hosts = hosts or _site_hosts()
+			if netloc not in hosts:
+				continue
+		doctype = _doctype_for_route(route)
+		name = unquote(name.rstrip(".,;:!)"))
+		if not doctype or not name or len(name) > 140:
+			continue
+		if _readable(doctype, name, account):
+			return doctype, name
+	return None, None
+
+
+def _readable(doctype, name, user):
+	try:
+		return bool(
+			frappe.db.exists(doctype, name) and frappe.has_permission(doctype, "read", doc=name, user=user)
+		)
+	except Exception:
+		frappe.clear_last_message()
+		return False
+
+
+def _cards(rows, account, kind):
+	"""Card data per message, only for documents the viewer may read. Portal users get none."""
+	if kind != "staff":
+		return {}
+	cards, cache = {}, {}
+	for row in rows:
+		if not row.link_doctype or not row.link_name or row.deleted:
+			continue
+		key = (row.link_doctype, row.link_name)
+		if key not in cache:
+			cache[key] = _card(*key, account)
+		if cache[key]:
+			cards[row.name] = cache[key]
+	return cards
+
+
+def _card(doctype, name, account):
+	if not _readable(doctype, name, account):
+		return None
+	meta = frappe.get_meta(doctype)
+	fields = ["name", "docstatus"]
+	if meta.title_field and meta.has_field(meta.title_field):
+		fields.append(meta.title_field)
+	if meta.has_field("status"):
+		fields.append("status")
+	row = frappe.db.get_value(doctype, name, fields, as_dict=True)
+	if not row:
+		return None
+	status = row.get("status") or ""
+	if not status and meta.is_submittable:
+		status = {0: "Draft", 1: "Submitted", 2: "Cancelled"}.get(row.docstatus, "")
+	key = status.lower()
+	color = "green" if key in GREEN else "red" if key in RED else "gray" if key == "draft" else "blue"
+	title = row.get(meta.title_field) if meta.title_field else None
+	return {
+		"doctype": _(doctype),
+		"name": name,
+		"title": str(title or name),
+		"status": _(status) if status else "",
+		"color": color if status else "",
+		"url": f"/app/{doctype.lower().replace(' ', '-')}/{quote(name, safe='')}",
+	}

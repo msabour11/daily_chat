@@ -105,38 +105,30 @@ attachment,مرفق
 Website user,مستخدم الموقع
 Editing message,تعديل الرسالة
 Cancel editing,إلغاء التعديل
-edited,معدّلة
 This message was deleted,تم حذف هذه الرسالة
 Edit message,تعديل الرسالة
 Delete message,حذف الرسالة
-Delete,حذف
 Delete this message for everyone?,حذف هذه الرسالة لدى الجميع؟
 You can only edit your own messages,يمكنك تعديل رسائلك فقط
 This message can no longer be edited,لم يعد بالإمكان تعديل هذه الرسالة
 You can only delete your own messages,يمكنك حذف رسائلك فقط
-Member,عضو
 Edit window (minutes),مدة التعديل (بالدقائق)
 How long senders can edit their messages. 0 means no limit.,المدة التي يمكن للمرسل خلالها تعديل رسالته. 0 تعني بلا حد.
 Instant delivery (realtime),التوصيل الفوري
 Push new messages through the realtime (socket.io) server. Polling is kept as a fallback.,إرسال الرسائل الجديدة فورًا عبر خادم الوقت الحقيقي (socket.io) مع الإبقاء على التحديث الدوري احتياطيًا.
-Website users,مستخدمو الموقع
 Website user roles,أدوار مستخدمي الموقع
 Website (portal) users with one of these roles can chat with staff. Leave empty to keep the chat for System Users only.,يمكن لمستخدمي الموقع (البوابة) الذين لديهم أحد هذه الأدوار مراسلة الموظفين. اتركه فارغًا لقصر المحادثة على مستخدمي النظام.
-Channels,القنوات
 New channel,قناة جديدة
 Your channels,قنواتك
 You haven't joined any channel yet,لم تنضم إلى أي قناة بعد
 Browse channels,تصفح القنوات
-Join,انضمام
 Channel name,اسم القناة
-Description,الوصف
 Every staff member can find and join a channel.,يمكن لكل الموظفين العثور على القناة والانضمام إليها.
 Optional: people to add now,اختياري: أشخاص تضيفهم الآن
 Channel created,تم إنشاء القناة
 Leave channel,مغادرة القناة
 Leave this channel?,مغادرة هذه القناة؟
 You left the channel,غادرت القناة
-Thread,سلسلة الردود
 Back to the conversation,العودة إلى المحادثة
 1 reply,رد واحد
 {0} replies,{0} ردود
@@ -151,7 +143,30 @@ This reaction is not available,هذا التفاعل غير متاح
 {0} mentioned you in {1},أشار إليك {0} في {1}
 a direct chat,محادثة خاصة
 Thread of,رد على
-Replies,الردود
 Last reply on,آخر رد في
-Mentions,الإشارات
+Open full view,فتح العرض الكامل
+Turn off desktop notifications,إيقاف إشعارات سطح المكتب
+Turn on desktop notifications,تشغيل إشعارات سطح المكتب
+Desktop notifications on,تم تشغيل إشعارات سطح المكتب
+Notifications are blocked for this site in your browser settings,الإشعارات محظورة لهذا الموقع في إعدادات المتصفح
+You were mentioned,تمت الإشارة إليك
+{0} unread messages,{0} رسائل غير مقروءة
+Conversation muted,تم كتم المحادثة
+Conversation unmuted,تم إلغاء كتم المحادثة
+Mute conversation,كتم المحادثة
+Unmute conversation,إلغاء كتم المحادثة
+Choose a conversation,اختر محادثة
+Share in chat,مشاركة في المحادثة
+Shared,تمت المشاركة
+Save the document before sharing it.,احفظ المستند قبل مشاركته.
+Chat isn't available for your user.,المحادثة غير متاحة لمستخدمك.
+Shared document,المستند المشارك
+edited,معدّلة
+Member,عضو
+Website users,مستخدمو الموقع
+Channels,القنوات
+Thread,سلسلة الردود
+Replies,الردود
 Emoji,الرمز التعبيري
+Conversation,المحادثة
+Document type,نوع المستند

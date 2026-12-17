@@ -57,6 +57,8 @@ Ruff settings are in `pyproject.toml`. Python and JS both use tabs, as `.editorc
 
 **Threads and mentions.** A reply has `thread_root`; the root keeps `reply_count`/`last_reply_on` (bumping `modified` so `updates` carries the new count). The main stream is `COALESCE(thread_root, '') = ''`; `sync` with `thread` returns that root (`root`) and its replies instead. Unread stats include a thread reply only if the user wrote the root or a reply. `mentions` is a JSON list of logins (kept only if room members); `_mention_like()` matches it in SQL for the per-room `mentioned` count, and `_mention_notifications()` creates a Notification Log (no message text) linking to `/app?dc_room=…&dc_msg=…[&dc_thread=…]`, which `desk.js` turns into `openAt()`. `expires_on` is empty when retention is 0. Every visibility query reuses the `live` SQL fragment: in my rooms, already created, and not expired. Message names (`"msg-" + _key(user:nonce)`) remove duplicate retries. Read cursors are `Daily Chat Read` rows named `"read-" + _key(user:room)`.
 
+**Document cards.** On `send`/`edit`, `_find_document()` takes the first `/app/<route>/<name>` link of this site (absolute links must match `_site_hosts()`), maps the route back to a DocType (`frappe.router.slug` rule) and stores `link_doctype`/`link_name` only if the sender can read it. `_cards()` builds `card` per viewer with `frappe.has_permission`; portal viewers get none.
+
 **Deletion.** Reactions are deleted with their messages (`tasks._delete_messages`, the `delete` action).
 - The hourly `tasks.purge_expired` deletes expired messages for good, sending those with attachments through `delete_doc` so their private Files go too.
 - It also removes stale read cursors and old empty Direct rooms.
@@ -75,6 +77,10 @@ Ruff settings are in `pyproject.toml`. Python and JS both use tabs, as `.editorc
 - **Text and layout:** every string goes through `__()`. The CSS is `public/css/daily_chat.bundle.css`, built by esbuild into a hashed file (never link the source path: assets are cached for 12 h, so an unhashed stylesheet goes stale next to the hashed JS and the panel renders unstyled). Frappe also builds an `rtlcss` copy for RTL languages, which is why the rules use logical properties and avoid physical left/right. The CSS uses logical properties (`inset-inline-end` and the like) so the panel mirrors correctly in LTR and RTL. Desk-only layout rules target `.main-section > #body`; portal rules use `.dc-web`.
 - **Views:** `room` plus an optional `thread` decide what the log shows; `select()`, `openThread()` and `closeThread()` all go through `resetView()`. Drafts are kept per room and per thread (`draftKey()`).
 - **Mentions:** `@` in the composer looks up `roomPeople()` (the DM peer, or `group_info`) and records `mentioned` label→login, sent as `mentions`.
+- **Full page:** the Page `daily-chat` (`daily_chat/daily_chat/page/daily_chat/`) calls `dailyChat.dock(container)`, which moves the same panel into the page with `.dc-full` (CSS grid: list beside conversation); the wrapper's jQuery `hide` event calls `undock()`. Frappe pages have no `on_page_hide`.
+- **Share in chat:** `desk.js` adds the menu item on every `form-refresh` (the toolbar clears the menu just before it) and calls `dailyChat.share()`.
+- **Desktop notifications and mute:** per browser in localStorage (`notify`, `muted`). `desktopNotify()` fires only from a hidden tab and once across tabs (`notified` stamp); muted rooms skip sound and notifications.
+- **Translations:** don't add generic words Frappe already translates (Draft, Message, Share…) to `ar.csv`: app translations apply site-wide and would override them.
 - **Letter draft:** an optional button that calls the external method in `settings.mailbox_api`.
 
 When you add a user-facing string, add its Arabic translation to `translations/ar.csv`.

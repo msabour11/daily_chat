@@ -61,6 +61,7 @@ function start() {
 		window.dailyChat = createChat(cfg, {
 			user,
 			dialogs: true,
+			fullView: true,
 			home: () =>
 				(location.pathname === "/app" || location.pathname.startsWith("/app/")) &&
 				frappe.session.user === user,
@@ -69,6 +70,18 @@ function start() {
 		});
 		openFromLink();
 		frappe.router.on("change", openFromLink);
+		// Every form gets "Share in chat" in its menu. The toolbar rebuilds the menu right before
+		// each "form-refresh", so the item is added on every refresh.
+		$(document).on("form-refresh", (e, frm) => {
+			if (!frm?.page || frm.meta?.istable || frm.meta?.issingle) return;
+			frm.page.add_menu_item(__("Share in chat"), () => {
+				if (frm.is_new()) {
+					frappe.msgprint(__("Save the document before sharing it."));
+					return;
+				}
+				window.dailyChat.share({ doctype: frm.doctype, name: frm.docname });
+			});
+		});
 	} catch (error) {
 		console.warn("Daily Chat initialization skipped", error);
 	}

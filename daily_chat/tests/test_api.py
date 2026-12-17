@@ -428,3 +428,40 @@ class TestDailyChat(FrappeTestCase):
 		self.assertFalse(
 			frappe.db.exists("Notification Log", {"for_user": self.c, "link": ("like", f"%{mid}%")})
 		)
+
+	# ------------------------------------------------------------ document cards
+
+	def test_document_cards(self):
+		todo = frappe.get_doc({"doctype": "ToDo", "description": "card test", "allocated_to": self.a}).insert(
+			ignore_permissions=True
+		)
+		# A ToDo is readable by the person it's assigned to, not by others.
+		self.assertTrue(frappe.has_permission("ToDo", "read", doc=todo.name, user=self.a))
+		self.assertFalse(frappe.has_permission("ToDo", "read", doc=todo.name, user=self.b))
+
+		room = call(self.a, "open", user=self.b)["room"]["id"]
+		mid = send(self.a, room, f"see {frappe.utils.get_url()}/app/todo/{todo.name}")["sent"]
+		stored = frappe.db.get_value("Daily Chat Message", mid, ["link_doctype", "link_name"])
+		self.assertEqual(tuple(stored), ("ToDo", todo.name))
+		card = call(self.a, "sync", room=room)["messages"][0]["card"]
+		self.assertEqual((card["name"], card["url"]), (todo.name, f"/app/todo/{todo.name}"))
+		# The viewer can't read it: no card, only the plain link text.
+		self.assertIsNone(call(self.b, "sync", room=room)["messages"][0]["card"])
+
+		def link_of(sent):
+			return frappe.db.get_value("Daily Chat Message", sent["sent"], "link_doctype")
+
+		# Not stored when the sender can't read it, or when the link points at another site.
+		self.assertIsNone(link_of(send(self.b, room, f"/app/todo/{todo.name}")))
+		self.assertIsNone(link_of(send(self.a, room, f"https://elsewhere.example/app/todo/{todo.name}")))
+
+		# Editing the text away drops the card.
+		call(self.a, "edit", room=room, id=mid, text="no link now")
+		self.assertIsNone(frappe.db.get_value("Daily Chat Message", mid, "link_doctype"))
+
+	def test_full_page_is_open_to_users(self):
+		frappe.set_user(self.a)
+		try:
+			self.assertTrue(frappe.get_doc("Page", "daily-chat").is_permitted())
+		finally:
+			frappe.set_user("Administrator")
