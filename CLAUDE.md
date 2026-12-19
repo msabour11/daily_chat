@@ -30,7 +30,7 @@ Ruff settings are in `pyproject.toml`. Python and JS both use tabs, as `.editorc
 - Run Python linting with the ruff that pre-commit cached.
 - Run prettier from `apps/frappe/node_modules/.bin/prettier --use-tabs --tab-width 4 --print-width 99`.
 
-`purge_expired()` calls `frappe.db.commit()`, so tests that use it leave data behind. `TestDailyChat.setUp` deletes everything that belongs to the `dc_*@example.com` test users.
+`purge_expired()` calls `frappe.db.commit()`, so tests that use it leave data behind. `TestDailyChat.setUp` deletes everything that belongs to the `dc_*@example.com` test users. For the same reason `setUpClass` saves Daily Chat Settings and `tearDownClass` restores and commits them; keep `SETTINGS_FIELDS` in step when a test changes a new setting.
 
 ## Architecture
 
@@ -63,6 +63,12 @@ Ruff settings are in `pyproject.toml`. Python and JS both use tabs, as `.editorc
 - The hourly `tasks.purge_expired` deletes expired messages for good, sending those with attachments through `delete_doc` so their private Files go too.
 - It also removes stale read cursors and old empty Direct rooms.
 - `tasks.delete_room()` removes a room with all its data; it runs when the last member leaves a group.
+
+**Dashboard.** The workspace "Daily Chat Dashboard" (System Manager only) ships as standard JSON in the module folder: `workspace/`, `number_card/` and `dashboard_chart/` (Frappe imports the last two from those folder names on migrate) and `dashboard_chart_source/` (one Custom source per chart).
+- The number cards are `Custom` cards calling `daily_chat/dashboard.py`, which returns counts only (never message text) behind `check_access()`. `frappe.only_for` isn't used because it is skipped during tests.
+- Every chart is a `Custom` chart whose source `get()` calls `check_access()`. Don't use Count/Group By charts: Frappe serves their data from a shared Redis cache (`chart-data:<chart>`) before any permission check, so any logged-in user could read it.
+- In the workspace `content`, a card or chart block names the widget's **label**, not the document name: Frappe matches blocks by translated label.
+- Don't title a workspace "Daily Chat": its route would be `/app/daily-chat` and take over the full-page chat.
 
 **Permissions.** All five DocTypes are System Manager only. The API writes with `ignore_permissions=True`, so `api.py` is the access control.
 

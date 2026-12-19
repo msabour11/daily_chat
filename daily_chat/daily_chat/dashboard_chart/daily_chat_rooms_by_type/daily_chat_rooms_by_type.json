@@ -1,0 +1,21 @@
+{
+ "chart_name": "Daily Chat Rooms by Type",
+ "chart_type": "Custom",
+ "creation": "2026-12-18 12:00:00.000000",
+ "docstatus": 0,
+ "doctype": "Dashboard Chart",
+ "dynamic_filters_json": "{}",
+ "filters_json": "{}",
+ "idx": 0,
+ "is_public": 1,
+ "is_standard": 1,
+ "modified": "2026-12-19 12:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Daily Chat",
+ "name": "Daily Chat Rooms by Type",
+ "owner": "Administrator",
+ "roles": [],
+ "source": "Daily Chat Rooms by Type",
+ "timeseries": 0,
+ "type": "Donut"
+}

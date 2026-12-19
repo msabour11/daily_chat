@@ -43,10 +43,26 @@ def send(as_user, room, text="hello", **extra):
 	return call(as_user, "send", room=room, text=text, nonce=uuid.uuid4().hex, **extra)
 
 
+SETTINGS_FIELDS = (
+	"enabled",
+	"retention_hours",
+	"allow_user_groups",
+	"max_group_members",
+	"messages_per_minute",
+	"allow_edit_minutes",
+	"realtime",
+)
+
+
 class TestDailyChat(FrappeTestCase):
 	@classmethod
 	def setUpClass(cls):
 		super().setUpClass()
+		# purge_expired commits mid-test, so changed settings would stay on the site: keep the
+		# original values and put them back in tearDownClass.
+		saved = frappe.get_single("Daily Chat Settings")
+		cls.saved_settings = {f: saved.get(f) for f in SETTINGS_FIELDS}
+		cls.saved_roles = [r.role for r in saved.website_roles]
 		cls.a = _user("dc_a@example.com")
 		cls.b = _user("dc_b@example.com")
 		cls.c = _user("dc_c@example.com")
@@ -62,6 +78,19 @@ class TestDailyChat(FrappeTestCase):
 			if PORTAL_ROLE not in frappe.get_roles(login):
 				frappe.get_doc("User", login).add_roles(PORTAL_ROLE)
 
+	@classmethod
+	def tearDownClass(cls):
+		# Roll back first: the commit below must save only the settings restore, not the test
+		# users, rooms and logs still uncommitted (FrappeTestCase rolls back only after this).
+		frappe.db.rollback()
+		settings = frappe.get_single("Daily Chat Settings")
+		settings.update(cls.saved_settings)
+		settings.set("website_roles", [{"role": r} for r in cls.saved_roles])
+		settings.save(ignore_permissions=True)
+		frappe.db.commit()  # nosemgrep: the restore must survive the test rollback
+		frappe.clear_document_cache("Daily Chat Settings", "Daily Chat Settings")
+		super().tearDownClass()
+
 	def setUp(self):
 		# purge_expired commits, so rooms from earlier runs can survive the test rollback.
 		users = (self.a, self.b, self.c, self.web, self.off, self.cust, self.cust2)
@@ -73,6 +102,7 @@ class TestDailyChat(FrappeTestCase):
 		for name in frappe.get_all("Daily Chat Message", filters={"sender": ("in", users)}, pluck="name"):
 			frappe.delete_doc("Daily Chat Message", name, force=True, delete_permanently=True)
 		frappe.db.delete("Daily Chat Read", {"user": ("in", users)})
+		frappe.db.delete("Notification Log", {"for_user": ("in", users), "link": ("like", "/app?dc_room=%")})
 		settings = frappe.get_single("Daily Chat Settings")
 		settings.update(
 			{
@@ -463,5 +493,55 @@ class TestDailyChat(FrappeTestCase):
 		frappe.set_user(self.a)
 		try:
 			self.assertTrue(frappe.get_doc("Page", "daily-chat").is_permitted())
+		finally:
+			frappe.set_user("Administrator")
+
+	# ------------------------------------------------------------ dashboard
+
+	def test_dashboard_numbers(self):
+		from daily_chat import dashboard
+
+		room = call(self.a, "open", user=self.b)["room"]["id"]
+		send(self.a, room)
+		frappe.set_user("Administrator")
+		self.assertGreaterEqual(dashboard.messages_today()["value"], 1)
+		self.assertGreaterEqual(dashboard.direct_chats()["value"], 1)
+		self.assertGreaterEqual(dashboard.active_users()["value"], 1)
+		# Only System Managers get the numbers.
+		frappe.set_user(self.a)
+		try:
+			with self.assertRaises(frappe.PermissionError):
+				dashboard.messages_today()
+		finally:
+			frappe.set_user("Administrator")
+
+	def test_dashboard_charts(self):
+		from frappe.utils import get_fullname
+
+		from daily_chat.daily_chat.dashboard_chart_source.daily_chat_messages_per_day import (
+			daily_chat_messages_per_day as per_day,
+		)
+		from daily_chat.daily_chat.dashboard_chart_source.daily_chat_rooms_by_type import (
+			daily_chat_rooms_by_type as by_type,
+		)
+		from daily_chat.daily_chat.dashboard_chart_source.daily_chat_top_senders import (
+			daily_chat_top_senders as senders,
+		)
+
+		room = call(self.a, "open", user=self.b)["room"]["id"]
+		send(self.a, room)
+		frappe.set_user("Administrator")
+		top = senders.get()
+		self.assertIn(get_fullname(self.a), top["labels"])
+		days = per_day.get()
+		self.assertEqual(len(days["labels"]), per_day.DAYS)
+		self.assertGreaterEqual(days["datasets"][0]["values"][-1], 1)
+		self.assertGreaterEqual(sum(by_type.get()["datasets"][0]["values"]), 1)
+		# Custom sources check access on every call, unlike Frappe's cached Count charts.
+		frappe.set_user(self.a)
+		try:
+			for source in (senders, per_day, by_type):
+				with self.assertRaises(frappe.PermissionError):
+					source.get()
 		finally:
 			frappe.set_user("Administrator")

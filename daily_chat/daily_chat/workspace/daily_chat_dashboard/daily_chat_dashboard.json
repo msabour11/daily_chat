@@ -1,0 +1,106 @@
+{
+ "charts": [
+  {
+   "chart_name": "Daily Chat Messages per Day",
+   "label": "Messages per Day"
+  },
+  {
+   "chart_name": "Daily Chat Rooms by Type",
+   "label": "Rooms by Type"
+  },
+  {
+   "chart_name": "Daily Chat Top Senders",
+   "label": "Top Senders"
+  },
+  {
+   "chart_name": "Daily Chat Largest Rooms",
+   "label": "Largest Rooms"
+  }
+ ],
+ "content": "[{\"type\": \"header\", \"data\": {\"text\": \"<span class=\\\"h4\\\"><b>Activity</b></span>\", \"col\": 12}}, {\"type\": \"number_card\", \"data\": {\"number_card_name\": \"Messages Today\", \"col\": 4}}, {\"type\": \"number_card\", \"data\": {\"number_card_name\": \"Active Users (7 days)\", \"col\": 4}}, {\"type\": \"number_card\", \"data\": {\"number_card_name\": \"Expiring in 24 Hours\", \"col\": 4}}, {\"type\": \"chart\", \"data\": {\"chart_name\": \"Messages per Day\", \"col\": 12}}, {\"type\": \"chart\", \"data\": {\"chart_name\": \"Top Senders\", \"col\": 12}}, {\"type\": \"header\", \"data\": {\"text\": \"<span class=\\\"h4\\\"><b>Rooms</b></span>\", \"col\": 12}}, {\"type\": \"number_card\", \"data\": {\"number_card_name\": \"Direct Chats\", \"col\": 4}}, {\"type\": \"number_card\", \"data\": {\"number_card_name\": \"Groups\", \"col\": 4}}, {\"type\": \"number_card\", \"data\": {\"number_card_name\": \"Channels\", \"col\": 4}}, {\"type\": \"chart\", \"data\": {\"chart_name\": \"Rooms by Type\", \"col\": 6}}, {\"type\": \"chart\", \"data\": {\"chart_name\": \"Largest Rooms\", \"col\": 6}}, {\"type\": \"header\", \"data\": {\"text\": \"<span class=\\\"h4\\\"><b>Health</b></span>\", \"col\": 12}}, {\"type\": \"number_card\", \"data\": {\"number_card_name\": \"Attachments\", \"col\": 4}}, {\"type\": \"number_card\", \"data\": {\"number_card_name\": \"Attachment Storage (MB)\", \"col\": 4}}, {\"type\": \"number_card\", \"data\": {\"number_card_name\": \"Website Users Allowed\", \"col\": 4}}, {\"type\": \"header\", \"data\": {\"text\": \"<span class=\\\"h4\\\"><b>Go to</b></span>\", \"col\": 12}}, {\"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Open Chat\", \"col\": 4}}, {\"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Daily Chat Settings\", \"col\": 4}}, {\"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Rooms\", \"col\": 4}}]",
+ "creation": "2026-12-18 12:00:00.000000",
+ "custom_blocks": [],
+ "docstatus": 0,
+ "doctype": "Workspace",
+ "for_user": "",
+ "hide_custom": 0,
+ "icon": "message",
+ "idx": 0,
+ "is_hidden": 0,
+ "label": "Daily Chat Dashboard",
+ "links": [],
+ "modified": "2026-12-18 12:10:00.000000",
+ "modified_by": "Administrator",
+ "module": "Daily Chat",
+ "name": "Daily Chat Dashboard",
+ "number_cards": [
+  {
+   "label": "Messages Today",
+   "number_card_name": "Daily Chat Messages Today"
+  },
+  {
+   "label": "Active Users (7 days)",
+   "number_card_name": "Daily Chat Active Users"
+  },
+  {
+   "label": "Direct Chats",
+   "number_card_name": "Daily Chat Direct Chats"
+  },
+  {
+   "label": "Groups",
+   "number_card_name": "Daily Chat Groups"
+  },
+  {
+   "label": "Channels",
+   "number_card_name": "Daily Chat Channels"
+  },
+  {
+   "label": "Attachments",
+   "number_card_name": "Daily Chat Attachments"
+  },
+  {
+   "label": "Attachment Storage (MB)",
+   "number_card_name": "Daily Chat Attachment Storage (MB)"
+  },
+  {
+   "label": "Expiring in 24 Hours",
+   "number_card_name": "Daily Chat Expiring in 24 Hours"
+  },
+  {
+   "label": "Website Users Allowed",
+   "number_card_name": "Daily Chat Website Users"
+  }
+ ],
+ "owner": "Administrator",
+ "parent_page": "",
+ "public": 1,
+ "quick_lists": [],
+ "restrict_to_domain": "",
+ "roles": [
+  {
+   "role": "System Manager"
+  }
+ ],
+ "sequence_id": 99.0,
+ "shortcuts": [
+  {
+   "color": "Grey",
+   "label": "Open Chat",
+   "link_to": "daily-chat",
+   "type": "Page"
+  },
+  {
+   "color": "Grey",
+   "label": "Daily Chat Settings",
+   "link_to": "Daily Chat Settings",
+   "type": "DocType"
+  },
+  {
+   "color": "Grey",
+   "label": "Rooms",
+   "link_to": "Daily Chat Room",
+   "type": "DocType"
+  }
+ ],
+ "title": "Daily Chat Dashboard"
+}
